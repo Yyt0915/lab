@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 启动时初始化基础数据（幂等：先 count 再 insert，角色权限用 insert ignore）。
  *
- * 与人员2 RSP-DB-002 对齐的口径：
+ * 与 RSP-DB-002 对齐的口径：
  *   4 个账号（admin / teacher / player / demo）
  *   1 个故事《红色征程》+ 4 章节
  *   12 个知识点、6 条史料
@@ -262,7 +262,7 @@ public class DataInit implements CommandLineRunner {
         }
     }
 
-    /** 与人员2 文档一致的 4 个初始账号 */
+    /** 4 个初始账号 */
     private void seedUsers() {
         if (userMapper.selectCount(Wrappers.<User>lambdaQuery().eq(User::getUsername, "admin")) > 0) {
             return;
@@ -402,7 +402,7 @@ public class DataInit implements CommandLineRunner {
             return;
         }
         int index = 0;
-        // 知识点题量分布（按人员2 文档表 20）：第 1 章 5/3/7，其余章 5/5/5
+        // 知识点题量分布（按文档表 20）：第 1 章 5/3/7，其余章 5/5/5
         int[][] DIST = {{5, 3, 7}, {5, 5, 5}, {5, 5, 5}, {5, 5, 5}};
         int[] pos = new int[5];
 
@@ -580,7 +580,7 @@ public class DataInit implements CommandLineRunner {
         }
     }
 
-    /** 每个账号一个积分账户（余额 0），供人员4 的积分链路使用 */
+    /** 每个账号一个积分账户（余额 0），供积分链路使用 */
     private void seedPointAccounts() {
         if (accountMapper.selectCount(null) > 0) {
             return;
@@ -597,7 +597,7 @@ public class DataInit implements CommandLineRunner {
         }
     }
 
-    /** 12 项系统参数，取值见人员2 文档表 21 / 人员4 细则附录 A */
+    /** 12 项系统参数，取值见文档表 21 / 细则附录 A */
     private void seedConfigs() {
         if (sysConfigMapper.selectCount(null) > 0) {
             return;

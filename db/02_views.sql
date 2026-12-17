@@ -1,5 +1,5 @@
 -- =====================================================================
--- 视图与触发器（按人员2 RSP-DB-002 的 5 个视图 + 2 个审计触发器重建）
+-- 视图与触发器（5 个视图 + 2 个审计触发器）
 -- 执行：mysql -uroot -p --default-character-set=utf8mb4 rsp_platform < 02_views.sql
 -- =====================================================================
 USE rsp_platform;
@@ -15,7 +15,7 @@ SELECT l.level_id,
        l.time_limit_sec,
        l.pass_score,
        lp.user_id,
-       -- 人员1 契约口径：状态只输出 0—3；库里的 4（未通过）对外映射为 1（已解锁，可重试）
+       -- 接口契约口径：状态只输出 0—3；库里的 4（未通过）对外映射为 1（已解锁，可重试）
        CASE COALESCE(lp.status, 0) WHEN 4 THEN 1 ELSE COALESCE(lp.status, 0) END AS status,
        COALESCE(lp.best_score, 0) AS best_score,
        COALESCE(lp.best_stars, 0) AS best_stars

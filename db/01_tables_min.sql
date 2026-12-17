@@ -1,7 +1,6 @@
 -- =====================================================================
--- rsp_platform 建表脚本（人员3 自建版）
--- 说明：人员2 的 db 脚本包未交付，本脚本按 RSP-DB-002 的字段定义重建
---       人员3 负责的 19 张表，字段名与实体、接口契约一致。
+-- rsp_platform 建表脚本
+-- 说明：按 RSP-DB-002 字段定义重建 19 张表，字段名与实体、接口契约一致。
 -- 执行：mysql -uroot -p --default-character-set=utf8mb4 < 01_tables_min.sql
 -- =====================================================================
 
@@ -282,7 +281,7 @@ CREATE TABLE IF NOT EXISTS level_question (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '关卡题目';
 
 -- ---------------------------------------------------------------------
--- 3. 答题、积分与治理（人员4 域，按 RSP-DB-002 补建，供联调与演示）
+-- 3. 答题、积分与治理域（按 RSP-DB-002 补建，供联调与演示）
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS attempt (
     attempt_id       BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '尝试标识',

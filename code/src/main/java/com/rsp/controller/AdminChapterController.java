@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 章节维护接口（人员1 契约表 10 未列出，属新增，不修改任何已定接口）。
+ * 章节维护接口（契约表 10 未列出，属新增，不修改任何已定接口）。
  * 契约 5.2 的故事详情要返回 chapters，且关卡必须挂在章节下，所以这组接口是必需的。
  */
 @RestController

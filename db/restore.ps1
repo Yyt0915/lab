@@ -1,4 +1,4 @@
-﻿# 数据库恢复脚本（人员2 阶段二 · 人员3 代建）
+﻿# 数据库恢复脚本
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File db\restore.ps1 -File db\backup\rsp_platform_20261210_220000.sql
 #   powershell -ExecutionPolicy Bypass -File db\restore.ps1 -File ... -User root -Password 你的密码

@@ -26,8 +26,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 素材接口（人员1 契约表 10 未包含，属新增；不修改任何已定接口）。
- * 新增原因：P06 素材浏览 / P08 素材管理需要，media_asset 表已由人员2 设计。
+ * 素材接口（契约表 10 未包含，属新增；不修改任何已定接口）。
+ * 新增原因：P06 素材浏览 / P08 素材管理需要，media_asset 表已按库表设计落地。
  */
 @RestController
 @RequestMapping("/api/admin/assets")

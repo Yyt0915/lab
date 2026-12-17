@@ -33,7 +33,7 @@ public class AdminQuestionController {
     }
 
     /**
-     * 题目详情。人员1 契约表 10 只写了 GET 列表与 PUT，编辑页需要回显选项、知识点、
+     * 题目详情。契约表 10 只写了 GET 列表与 PUT，编辑页需要回显选项、知识点、
      * 引用原文和 version，因此补这个只读接口；不修改任何已定接口的字段与语义。
      */
     @GetMapping("/{id}")

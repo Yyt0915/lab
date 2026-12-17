@@ -1,16 +1,17 @@
-# 阶段三交付包 · 人员3（M1/M2/M3/M7 后端）
+# 红色征程答题闯关平台
 
-红色故事沉浸式答题闯关平台 · 后端工程 + 数据库脚本
+红色故事沉浸式答题闯关平台 · 后端工程 + 前端静态页 + 数据库脚本
 
 ---
 
 ## 一、目录
 
 ```
-交付_阶段三/
-├─ code/          Spring Boot 3 后端工程（可直接用 IDEA 打开）
-├─ db/            数据库脚本（建表、视图、约束、账号、自检、备份恢复）
-└─ README.md      本文件
+red-question-platform/
+├─ code/          Spring Boot 3 后端工程（含前端静态页，可直接用 IDEA 打开）
+├─ db/            数据库脚本（建表、视图、约束、账号、自检、校验、备份恢复）
+├─ README.md      本文件
+└─ 使用说明.md    上手操作步骤
 ```
 
 ## 二、运行环境
@@ -25,7 +26,7 @@
 ## 三、初始化数据库（4 步）
 
 ```powershell
-cd 交付_阶段三\db
+cd db
 $mysql = "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe"
 
 cmd /c "`"$mysql`" -uroot -p --default-character-set=utf8mb4 < 01_tables_min.sql"
@@ -36,6 +37,7 @@ cmd /c "`"$mysql`" -uroot -p --default-character-set=utf8mb4 < 20_permission.sql
 
 - `reset.sql`：清库重建前执行
 - `90_check.sql`：自检（应输出 31 表 / 5 视图 / 2 触发器 / 60 题 / 216 选项）
+- `validate_q01~q04.sql`：题库关卡质量、判分积分推演、一致性体检、约束拦截校验脚本
 
 ## 四、启动后端
 
@@ -74,7 +76,7 @@ cmd /c "`"$mysql`" -uroot -p --default-character-set=utf8mb4 < 20_permission.sql
 
 > 以上均为课程演示口令，正式部署前必须替换。
 
-## 六、接口清单（人员1 契约）
+## 六、接口清单（接口契约）
 
 | 编号 | 方法 | 路径 |
 |---|---|---|
@@ -128,5 +130,5 @@ mvn test
 
 **仍存在的限制**
 
-1. 新增题目的 `sources` 按人员1 契约只传 ID，`question_source.quote`（引用原文）暂未写入，需契约升版后补齐；
+1. 新增题目的 `sources` 按接口契约只传 ID，`question_source.quote`（引用原文）暂未写入，需契约升版后补齐；
 2. 关卡发布/下架沿用 `PUT /api/admin/levels/{id}` 带 `status`，与契约表 10 一致，无独立 publish 接口。

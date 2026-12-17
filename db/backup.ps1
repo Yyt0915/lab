@@ -1,4 +1,4 @@
-﻿# 数据库备份脚本（人员2 阶段二 · 人员3 代建）
+﻿# 数据库备份脚本
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File db\backup.ps1
 #   powershell -ExecutionPolicy Bypass -File db\backup.ps1 -User root -Password 你的密码
