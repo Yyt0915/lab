@@ -1,0 +1,35 @@
+﻿server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/rsp_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: rsp_app
+    password: RspApp@2026
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: always
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  level:
+    com.rsp: info
+    org.springframework.security: warn
+
+app:
+  jwt-secret: rsp-platform-demo-secret-key-change-me-0123456789abcdef
+  jwt-ttl: 7200
+  upload-dir: ./uploads

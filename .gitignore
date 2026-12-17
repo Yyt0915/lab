@@ -1,0 +1,18 @@
+# 编译产物
+target/
+build/
+
+# 运行时上传目录与日志
+uploads/
+*.log
+boot.log
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# 系统
+.DS_Store
