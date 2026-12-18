@@ -11,10 +11,15 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$mysqlBin = 'C:\Program Files\MySQL\MySQL Server 9.7\bin'
+$candidateBins = @(
+    'C:\Program Files\MySQL\MySQL Server 9.7\bin',
+    'C:\Program Files\MySQL\MySQL Server 8.0\bin',
+    'C:\Program Files\MySQL\MySQL Server 8.4\bin'
+)
+$mysqlBin = $candidateBins | Where-Object { Test-Path (Join-Path $_ 'mysql.exe') } | Select-Object -First 1
+if (-not $mysqlBin) { throw '未找到 mysql，请把脚本里 $mysqlBin 改成本机 MySQL 的 bin 目录' }
 $mysql    = Join-Path $mysqlBin 'mysql.exe'
 
-if (-not (Test-Path $mysql)) { throw "找不到 mysql：$mysql" }
 if (-not (Test-Path $File))  { throw "备份文件不存在：$File" }
 
 if (-not $Password) {

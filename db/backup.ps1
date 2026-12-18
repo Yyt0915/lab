@@ -11,12 +11,16 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$mysqlBin  = 'C:\Program Files\MySQL\MySQL Server 9.7\bin'
+$candidateBins = @(
+    'C:\Program Files\MySQL\MySQL Server 9.7\bin',
+    'C:\Program Files\MySQL\MySQL Server 8.0\bin',
+    'C:\Program Files\MySQL\MySQL Server 8.4\bin'
+)
+$mysqlBin = $candidateBins | Where-Object { Test-Path (Join-Path $_ 'mysqldump.exe') } | Select-Object -First 1
+if (-not $mysqlBin) { throw '未找到 mysqldump，请把脚本里 $mysqlBin 改成本机 MySQL 的 bin 目录' }
 $mysqldump = Join-Path $mysqlBin 'mysqldump.exe'
 $rootDir   = Split-Path -Parent $PSScriptRoot
 $outDir    = Join-Path $rootDir 'db\backup'
-
-if (-not (Test-Path $mysqldump)) { throw "找不到 mysqldump：$mysqldump" }
 if (-not (Test-Path $outDir))    { New-Item -ItemType Directory -Path $outDir | Out-Null }
 
 if (-not $Password) {
