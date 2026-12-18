@@ -62,7 +62,7 @@ cmd /c "`"$mysql`" -uroot -p --default-character-set=utf8mb4 < 20_permission.sql
 | 用户名 | 密码 | 角色 |
 |---|---|---|
 | admin | Admin@2026 | 系统管理员 |
-| teacher | Teacher@2026 | 内容管理员 |
+| admin2 | Teacher@2026 | 内容管理员 |
 | player | 12345678 | 玩家 |
 | demo | 12345678 | 玩家 |
 

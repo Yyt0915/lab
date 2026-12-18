@@ -18,7 +18,7 @@ import java.util.List;
  * 启动时初始化基础数据（幂等：先 count 再 insert，角色权限用 insert ignore）。
  *
  * 与 RSP-DB-002 对齐的口径：
- *   4 个账号（admin / teacher / player / demo）
+ *   4 个账号（admin / admin2 / player / demo）
  *   1 个故事《红色征程》+ 4 章节
  *   12 个知识点、6 条史料
  *   60 道题（单选 36 / 多选 12 / 判断 12）、216 个选项
@@ -268,7 +268,7 @@ public class DataInit implements CommandLineRunner {
             return;
         }
         createUser("admin", "Admin@2026", "系统管理员", null, 4L);
-        createUser("teacher", "Teacher@2026", "内容管理员", null, 3L);
+        createUser("admin2", "Teacher@2026", "admin2", null, 3L);
         createUser("player", "12345678", "玩家一号", 1L, 2L);
         createUser("demo", "12345678", "玩家二号", 2L, 2L);
     }
