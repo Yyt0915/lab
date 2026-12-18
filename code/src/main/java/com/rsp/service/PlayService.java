@@ -61,6 +61,7 @@ public class PlayService {
             LevelProgress p = pm.get(l.getLevelId());
             int status = p == null ? 0 : p.getStatus();
             if (status == 4) status = 1; // 未通过对外映射为已解锁可重试
+            boolean unlocked = isLevelUnlocked(userId, l);
             rows.add(R.m(
                     "levelId", l.getLevelId(),
                     "chapterId", l.getChapterId(),
@@ -70,6 +71,7 @@ public class PlayService {
                     "timeLimitSec", l.getTimeLimitSec(),
                     "passScore", l.getPassScore(),
                     "status", status,
+                    "unlocked", unlocked,
                     "bestScore", p == null || p.getBestScore() == null ? BigDecimal.ZERO : p.getBestScore(),
                     "bestStars", p == null || p.getBestStars() == null ? 0 : p.getBestStars()
             ));
@@ -83,6 +85,7 @@ public class PlayService {
         Level level = levelMapper.selectById(levelId);
         if (level == null || level.getIsDeleted() == 1) throw new ApiException(Err.NOTFOUND, "关卡不存在");
         if (level.getStatus() != 1) throw new ApiException(Err.FORBID, "关卡未发布");
+        assertUnlocked(userId, level);
 
         List<LevelQuestion> lqs = lqMapper.byLevel(levelId);
         if (lqs == null || lqs.isEmpty()) throw new ApiException(Err.PARAM, "关卡未配置题目");
@@ -374,6 +377,63 @@ public class PlayService {
             if (p == null || p.getStatus() != 3) ids.add(l.getLevelId());
         }
         return ids;
+    }
+
+    // ---------- 解锁判断 ----------
+    private boolean levelPassed(Long userId, Long levelId) {
+        LevelProgress p = progressMapper.selectOne(Wrappers.<LevelProgress>lambdaQuery()
+                .eq(LevelProgress::getUserId, userId).eq(LevelProgress::getLevelId, levelId));
+        return p != null && p.getStatus() != null && p.getStatus() == 3;
+    }
+
+    private boolean chapterAllPassed(Long userId, Long chapterId) {
+        List<Level> ls = levelMapper.selectList(Wrappers.<Level>lambdaQuery()
+                .eq(Level::getChapterId, chapterId).eq(Level::getStatus, 1).eq(Level::getIsDeleted, 0));
+        for (Level l : ls) if (!levelPassed(userId, l.getLevelId())) return false;
+        return true;
+    }
+
+    private boolean isLevelUnlocked(Long userId, Level level) {
+        Chapter chapter = chapterMapper.selectById(level.getChapterId());
+        if (chapter == null) return false;
+        List<Chapter> prevChapters = chapterMapper.selectList(Wrappers.<Chapter>lambdaQuery()
+                .eq(Chapter::getStoryId, chapter.getStoryId())
+                .lt(Chapter::getSortNo, chapter.getSortNo())
+                .eq(Chapter::getStatus, 1).eq(Chapter::getIsDeleted, 0)
+                .orderByAsc(Chapter::getSortNo));
+        for (Chapter pc : prevChapters) if (!chapterAllPassed(userId, pc.getChapterId())) return false;
+        List<Level> prevLevels = levelMapper.selectList(Wrappers.<Level>lambdaQuery()
+                .eq(Level::getChapterId, level.getChapterId())
+                .lt(Level::getSortNo, level.getSortNo())
+                .eq(Level::getStatus, 1).eq(Level::getIsDeleted, 0)
+                .orderByAsc(Level::getSortNo));
+        for (Level pl : prevLevels) if (!levelPassed(userId, pl.getLevelId())) return false;
+        return true;
+    }
+
+    private void assertUnlocked(Long userId, Level level) {
+        Chapter chapter = chapterMapper.selectById(level.getChapterId());
+        if (chapter == null) throw new ApiException(Err.NOTFOUND, "关卡所属章节不存在");
+        List<Chapter> prevChapters = chapterMapper.selectList(Wrappers.<Chapter>lambdaQuery()
+                .eq(Chapter::getStoryId, chapter.getStoryId())
+                .lt(Chapter::getSortNo, chapter.getSortNo())
+                .eq(Chapter::getStatus, 1).eq(Chapter::getIsDeleted, 0)
+                .orderByAsc(Chapter::getSortNo));
+        for (Chapter pc : prevChapters) {
+            if (!chapterAllPassed(userId, pc.getChapterId())) {
+                throw new ApiException(Err.FORBID, "章节未解锁，请先通过前面的章节");
+            }
+        }
+        List<Level> prevLevels = levelMapper.selectList(Wrappers.<Level>lambdaQuery()
+                .eq(Level::getChapterId, level.getChapterId())
+                .lt(Level::getSortNo, level.getSortNo())
+                .eq(Level::getStatus, 1).eq(Level::getIsDeleted, 0)
+                .orderByAsc(Level::getSortNo));
+        for (Level pl : prevLevels) {
+            if (!levelPassed(userId, pl.getLevelId())) {
+                throw new ApiException(Err.FORBID, "请先通过前面的关卡");
+            }
+        }
     }
 
     // ---------- 工具 ----------

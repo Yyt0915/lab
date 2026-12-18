@@ -113,6 +113,9 @@ td .btn { margin: 2px 4px 2px 0; }
   background: #fff;
 }
 .chapter-item.locked { opacity: .55; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.level-card.locked { opacity: .6; }
+.locked-text { color: var(--muted); }
 .chapter-item h3 { margin: 0 0 4px; }
 .meta { font-size: 13px; color: var(--muted); }
 

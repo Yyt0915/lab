@@ -269,8 +269,8 @@ public class DataInit implements CommandLineRunner {
         }
         createUser("admin", "Admin@2026", "系统管理员", null, 4L);
         createUser("teacher", "Teacher@2026", "内容管理员", null, 3L);
-        createUser("player", "Player@2026", "玩家一号", 1L, 2L);
-        createUser("demo", "Demo@2026", "玩家二号", 2L, 2L);
+        createUser("player", "12345678", "玩家一号", 1L, 2L);
+        createUser("demo", "12345678", "玩家二号", 2L, 2L);
     }
 
     private void createUser(String username, String password, String nickname, Long classId, Long roleId) {

@@ -211,11 +211,15 @@ async function storyDetailView(id) {
   $view.innerHTML = '<div class="empty">加载中…</div>';
   try {
     const d = await API.storyDetail(id);
-    const chapters = (d.chapters || []).map(c =>
-      '<div class="chapter-item' + (c.unlocked ? '' : ' locked') + '">' +
-      '<h3><a href="#/chapter/' + c.chapterId + '">第 ' + esc(c.sortNo) + ' 章 · ' + esc(c.title) + '</a></h3>' +
+    const chapters = (d.chapters || []).map(c => {
+      const head = c.unlocked
+        ? '<a href="#/chapter/' + c.chapterId + '">第 ' + esc(c.sortNo) + ' 章 · ' + esc(c.title) + '</a>'
+        : '<span class="locked-text">第 ' + esc(c.sortNo) + ' 章 · ' + esc(c.title) + '</span>';
+      return '<div class="chapter-item' + (c.unlocked ? '' : ' locked') + '">' +
+      '<h3>' + head + '</h3>' +
       '<div class="meta">关卡 ' + (c.levelCount || 0) + ' · 已通过 ' + (c.passedLevelCount || 0) +
-      (c.unlocked ? '' : ' · 未解锁') + '</div></div>').join('');
+      (c.unlocked ? '' : ' · 未解锁') + '</div></div>';
+    }).join('');
 
     $view.innerHTML =
       '<div class="card"><h2>' + esc(d.title) + '</h2>' +
@@ -533,14 +537,18 @@ async function chapterLevelsView(chapterId) {
 
 function renderLevelCards(levels) {
     if (!levels || !levels.length) { $view.innerHTML = '<div class="card empty">暂无关卡</div>'; return; }
-    const cards = levels.map(l =>
-      '<div class="card level-card">' +
+    const cards = levels.map(l => {
+      const unlocked = l.unlocked !== false;
+      const btn = unlocked
+        ? '<button class="btn" data-level="' + l.levelId + '">开始挑战</button>'
+        : '<button class="btn secondary" disabled>未解锁</button>';
+      return '<div class="card level-card' + (unlocked ? '' : ' locked') + '">' +
       '<h3>' + esc(l.title) + '</h3>' +
       '<p>' + esc(l.intro || '') + '</p>' +
       '<p class="meta">题数 ' + (l.questionCount || 0) + ' · 时限 ' + (l.timeLimitSec || 0) + ' 秒 · 通关线 ' + esc(l.passScore) + '</p>' +
       '<p class="meta">最佳 ' + (l.bestScore || 0) + ' 分 · ' + '★'.repeat(l.bestStars || 0) + '</p>' +
-      '<button class="btn" data-level="' + l.levelId + '">开始挑战</button>' +
-      '</div>').join('');
+      btn + '</div>';
+    }).join('');
     $view.innerHTML = '<div class="grid cards">' + cards + '</div>';
     $view.querySelectorAll('button[data-level]').forEach(b => {
       b.onclick = async () => {
