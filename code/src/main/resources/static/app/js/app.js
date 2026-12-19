@@ -312,7 +312,7 @@ async function adminStoriesView() {
     const rows = list.map(s =>
       '<tr><td>' + s.storyId + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.summary) + '</td>' +
       '<td>' + (s.chapterCount || 0) + '</td><td>v' + (s.version || 1) + '</td>' +
-      '<td><button class="btn small secondary" data-id="' + s.storyId + '" data-title="' + esc(s.title) + '" data-summary="' + esc(s.summary) + '">编辑</button></td></tr>').join('');
+      '<td><button class="btn small secondary" data-id="' + s.storyId + '" data-title="' + esc(s.title) + '" data-summary="' + esc(s.summary) + '" data-version="' + (s.version || 1) + '">编辑</button></td></tr>').join('');
 
     $view.innerHTML =
       '<div class="card"><h2>故事管理</h2><div class="actions" style="margin-bottom:12px">' +
@@ -324,7 +324,7 @@ async function adminStoriesView() {
 
     document.getElementById('story-new').onclick = () => storyForm(null);
     $view.querySelectorAll('button[data-id]').forEach(b => {
-      b.onclick = () => storyForm({ storyId: Number(b.dataset.id), title: b.dataset.title, summary: b.dataset.summary, version: 1 });
+      b.onclick = () => storyForm({ storyId: Number(b.dataset.id), title: b.dataset.title, summary: b.dataset.summary, version: Number(b.dataset.version) || 1 });
     });
   } catch (err) { $view.innerHTML = '<div class="card empty">' + esc(err.message) + '</div>'; }
 }
