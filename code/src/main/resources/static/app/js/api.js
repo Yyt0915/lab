@@ -55,6 +55,7 @@ const API = {
   login(data) { return this.request('POST', '/api/auth/login', data); },
   logout(token) { return this.request('POST', '/api/auth/logout'); },
   me() { return this.request('GET', '/api/auth/me'); },
+  profileUpdate(nickname) { return this.request('PUT', '/api/auth/profile', { nickname }); },
 
   // ---------- M2 公开故事 ----------
   stories(page, size) { return this.request('GET', '/api/stories?page=' + page + '&size=' + size); },

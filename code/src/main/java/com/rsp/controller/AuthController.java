@@ -42,7 +42,7 @@ public class AuthController {
 
     @PutMapping("/profile")
     public Map<String, Object> profile(@RequestBody ProfileReq r) {
-        service.profile(r.nickname(), r.avatarAssetId());
+        service.profile(r.nickname());
         return R.ok(null);
     }
 

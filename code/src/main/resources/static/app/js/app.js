@@ -74,7 +74,7 @@ function renderNav() {
     if (hasPerm('question:manage')) html += '<a href="#/admin/questions">题库管理</a>';
     if (hasPerm('level:manage')) html += '<a href="#/admin/levels">关卡管理</a>';
     if (hasPerm('story:manage')) html += '<a href="#/admin/assets">素材管理</a>';
-    html += '<span class="user">' + esc(u.nickname || u.username) + '</span>';
+    html += '<a href="#/profile" title="个人资料">' + esc(u.nickname || u.username) + '</a>';
     html += '<a href="javascript:;" id="btn-logout">退出</a>';
   }
   $nav.innerHTML = html;
@@ -107,6 +107,7 @@ function route() {
 
   if (hash === '#/login') return loginView();
   if (hash === '#/register') return registerView();
+  if (hash === '#/profile') return profileView();
   if (hash === '#/stories') return storiesView();
   if (hash.startsWith('#/story/')) return storyDetailView(hash.split('/')[2]);
 
@@ -181,6 +182,39 @@ function registerView() {
       const data = await API.register(body);
       API.setSession(data.token, data.user);
       toast('注册成功');
+      location.hash = '#/stories';
+    } catch (err) { toast(err.message, true); }
+  });
+}
+
+// ========== 视图：个人资料 ==========
+async function profileView() {
+  $view.innerHTML = '<div class="grid" style="max-width:420px;margin:40px auto;"><div class="card"><h2>个人资料</h2><div id="profile-body">加载中…</div></div></div>';
+  let me;
+  try {
+    me = await API.me();
+  } catch (err) {
+    $view.innerHTML = '<div class="card empty">加载失败：' + esc(err.message) + '</div>';
+    return;
+  }
+  document.getElementById('profile-body').innerHTML =
+    '<div class="field"><label>用户名</label><input value="' + esc(me.username) + '" disabled></div>' +
+    '<form id="f-profile">' +
+    '<div class="field"><label>昵称</label><input name="nickname" value="' + esc(me.nickname || '') + '" maxlength="30"></div>' +
+    '<div class="field"><label>头像编号</label><input value="' + (me.avatarAssetId || '未设置') + '" disabled></div>' +
+    '<div class="actions"><button class="btn" type="submit">保存</button>' +
+    '<a class="btn secondary" href="#/stories">返回</a></div>' +
+    '</form>';
+  document.getElementById('f-profile').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      await API.profileUpdate(String(f.get('nickname') || '').trim());
+      const fresh = await API.me();
+      const cur = API.user() || {};
+      API.setSession(API.token(), Object.assign(cur, { nickname: fresh.nickname, avatarAssetId: fresh.avatarAssetId }));
+      toast('资料已保存');
+      renderNav();
       location.hash = '#/stories';
     } catch (err) { toast(err.message, true); }
   });

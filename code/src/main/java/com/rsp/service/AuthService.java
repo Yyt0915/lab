@@ -129,11 +129,17 @@ public class AuthService {
                 "permissions", permissionMapper.permCodes(u.getUserId()));
     }
 
-    public void profile(String nickname, Long avatarAssetId) {
+    public void profile(String nickname) {
+        if (nickname == null || nickname.isBlank()) {
+            throw new ApiException(Err.PARAM, "昵称不能为空");
+        }
+        String n = nickname.trim();
+        if (n.length() > 30) {
+            throw new ApiException(Err.PARAM, "昵称不超过 30 字");
+        }
         User u = new User();
         u.setUserId(UserCtx.id());
-        u.setNickname(nickname);
-        u.setAvatarAssetId(avatarAssetId);
+        u.setNickname(n);
         userMapper.updateById(u);
     }
 
