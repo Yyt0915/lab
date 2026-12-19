@@ -73,7 +73,7 @@ JOIN question_knowledge qk ON qk.question_id = ar.question_id
 WHERE a.status IN (1, 2)
 GROUP BY a.user_id, qk.knowledge_id;
 
--- 5. 总榜：积分 + 正确率 + 平均用时（仅统计正常状态账号，禁用/注销不上榜）
+-- 5. 总榜：积分 + 正确率 + 平均用时（仅统计正常状态账号；禁用/注销、未答过题的账号不上榜）
 CREATE OR REPLACE VIEW v_leaderboard_total AS
 SELECT u.user_id,
        u.nickname,
@@ -86,7 +86,8 @@ LEFT JOIN attempt a ON a.user_id = u.user_id AND a.status IN (1, 2)
 LEFT JOIN attempt_question aq ON aq.attempt_id = a.attempt_id
 LEFT JOIN answer_record ar ON ar.attempt_question_id = aq.attempt_question_id
 WHERE u.status = 0
-GROUP BY u.user_id, u.nickname, pa.balance;
+GROUP BY u.user_id, u.nickname, pa.balance
+HAVING COUNT(ar.answer_id) > 0;
 
 -- 审计日志：只插不改
 DROP TRIGGER IF EXISTS trg_audit_log_no_update;
