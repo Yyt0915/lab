@@ -94,12 +94,8 @@ public class LevelService {
     public void update(Level level, List<LevelQuestion> items) {
         Level old = levelMapper.selectById(level.getLevelId());
         if (old == null) throw new ApiException(Err.NOTFOUND, "关卡不存在");
-        if (level.getVersion() == null) throw new ApiException(Err.PARAM, "缺少 version");
-        int reqVersion = level.getVersion();
-        level.setVersion(reqVersion + 1);
-        int rows = levelMapper.update(level, Wrappers.<Level>lambdaUpdate()
-                .eq(Level::getLevelId, level.getLevelId()).eq(Level::getVersion, reqVersion));
-        if (rows == 0) throw new ApiException(Err.CONFLICT);
+        level.setVersion((old.getVersion() == null ? 1 : old.getVersion()) + 1);
+        levelMapper.updateById(level);
         if (items != null && !items.isEmpty()) {
             lqMapper.deleteByLevel(level.getLevelId());
             save(level.getLevelId(), items);

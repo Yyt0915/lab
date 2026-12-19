@@ -310,21 +310,32 @@ async function adminStoriesView() {
     const data = await API.adminStories({ page: 1, size: 50 });
     const list = data.list || [];
     const rows = list.map(s =>
-      '<tr><td>' + s.storyId + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.summary) + '</td>' +
-      '<td>' + (s.chapterCount || 0) + '</td><td>v' + (s.version || 1) + '</td>' +
-      '<td><button class="btn small secondary" data-id="' + s.storyId + '" data-title="' + esc(s.title) + '" data-summary="' + esc(s.summary) + '" data-version="' + (s.version || 1) + '">编辑</button></td></tr>').join('');
+      '<tr><td>' + s.storyId + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.subtitle || '') + '</td><td>' + esc(s.summary) + '</td>' +
+      '<td>' + esc(s.era || '') + '</td><td>' + (s.sortNo || 0) + '</td><td>v' + (s.version || 1) + '</td>' +
+      '<td><button class="btn small secondary" data-act="edit" data-id="' + s.storyId + '" data-title="' + esc(s.title) + '" data-subtitle="' + esc(s.subtitle || '') + '" data-summary="' + esc(s.summary) + '" data-era="' + esc(s.era || '') + '" data-sort="' + (s.sortNo || 0) + '" data-version="' + (s.version || 1) + '">编辑</button> ' +
+      '<button class="btn small danger" data-act="del" data-id="' + s.storyId + '">删除</button></td></tr>').join('');
 
     $view.innerHTML =
       '<div class="card"><h2>故事管理</h2><div class="actions" style="margin-bottom:12px">' +
       '<button class="btn" id="story-new">新增故事</button></div>' +
       '<div class="table-wrap"><table>' +
-      '<colgroup><col style="width:8%"><col style="width:22%"><col style="width:34%"><col style="width:12%"><col style="width:10%"><col style="width:14%"></colgroup>' +
-      '<thead><tr><th>ID</th><th>标题</th><th>简介</th><th>章节数</th><th>版本</th><th>操作</th></tr></thead>' +
-      '<tbody>' + (rows || '<tr><td colspan="6" class="empty">暂无故事</td></tr>') + '</tbody></table></div></div>';
+      '<colgroup><col style="width:7%"><col style="width:16%"><col style="width:14%"><col style="width:24%"><col style="width:12%"><col style="width:7%"><col style="width:8%"><col style="width:22%"></colgroup>' +
+      '<thead><tr><th>ID</th><th>标题</th><th>副标题</th><th>简介</th><th>年代</th><th>排序</th><th>版本</th><th>操作</th></tr></thead>' +
+      '<tbody>' + (rows || '<tr><td colspan="8" class="empty">暂无故事</td></tr>') + '</tbody></table></div></div>';
 
     document.getElementById('story-new').onclick = () => storyForm(null);
-    $view.querySelectorAll('button[data-id]').forEach(b => {
-      b.onclick = () => storyForm({ storyId: Number(b.dataset.id), title: b.dataset.title, summary: b.dataset.summary, version: Number(b.dataset.version) || 1 });
+    $view.querySelectorAll('button[data-act]').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.act === 'del') {
+          if (confirm('确认删除该故事？')) API.adminStoryDelete(Number(b.dataset.id)).then(() => { toast('已删除'); adminStoriesView(); }).catch(e => toast(e.message, true));
+        } else {
+          storyForm({
+            storyId: Number(b.dataset.id), title: b.dataset.title, subtitle: b.dataset.subtitle,
+            summary: b.dataset.summary, era: b.dataset.era, sortNo: Number(b.dataset.sort) || 0,
+            version: Number(b.dataset.version) || 1
+          });
+        }
+      };
     });
   } catch (err) { $view.innerHTML = '<div class="card empty">' + esc(err.message) + '</div>'; }
 }
@@ -333,10 +344,10 @@ function storyForm(row) {
   const m = openModal('<h2>' + (row ? '编辑故事' : '新增故事') + '</h2>' +
     '<form id="m-form">' +
     '<div class="field"><label>标题</label><input name="title" required value="' + esc(row ? row.title : '') + '"></div>' +
-    '<div class="field"><label>副标题</label><input name="subtitle" value=""></div>' +
+    '<div class="field"><label>副标题</label><input name="subtitle" value="' + esc(row ? (row.subtitle || '') : '') + '"></div>' +
     '<div class="field"><label>简介</label><textarea name="summary" rows="3">' + esc(row ? row.summary : '') + '</textarea></div>' +
-    '<div class="field"><label>年代</label><input name="era" placeholder="如 1919—1949"></div>' +
-    '<div class="field"><label>排序号</label><input name="sortNo" type="number" value="0"></div>' +
+    '<div class="field"><label>年代</label><input name="era" placeholder="如 1919—1949" value="' + esc(row ? (row.era || '') : '') + '"></div>' +
+    '<div class="field"><label>排序号</label><input name="sortNo" type="number" value="' + (row ? (row.sortNo || 0) : 0) + '"></div>' +
     (row ? '<input type="hidden" name="version" value="' + row.version + '">' : '') +
     '<div class="actions"><button type="button" class="btn secondary" data-x>取消</button>' +
     '<button type="submit" class="btn">保存</button></div></form>');

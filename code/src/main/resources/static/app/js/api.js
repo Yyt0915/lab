@@ -76,6 +76,7 @@ const API = {
   },
   adminStoryCreate(data) { return this.request('POST', '/api/admin/stories', data); },
   adminStoryUpdate(id, data) { return this.request('PUT', '/api/admin/stories/' + id, data); },
+  adminStoryDelete(id) { return this.request('DELETE', '/api/admin/stories/' + id); },
 
   adminChapters(storyId) {
     const q = storyId ? '?storyId=' + storyId : '';

@@ -20,7 +20,7 @@ public class AdminStoryController {
     @GetMapping
     public Map<String, Object> list(@RequestParam(defaultValue = "1") long page,
                                     @RequestParam(defaultValue = "10") long size) {
-        return R.ok(service.list(page, Math.min(size, 50)));
+        return R.ok(service.adminList(page, Math.min(size, 50)));
     }
 
     @GetMapping("/{id}")
@@ -37,6 +37,12 @@ public class AdminStoryController {
     public Map<String, Object> update(@PathVariable Long id, @RequestBody Story s) {
         s.setStoryId(id);
         service.update(s);
+        return R.ok(null);
+    }
+
+    @DeleteMapping("/{id}")
+    public Map<String, Object> delete(@PathVariable Long id) {
+        service.deleteStory(id);
         return R.ok(null);
     }
 }

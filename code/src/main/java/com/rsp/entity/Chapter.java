@@ -10,7 +10,7 @@ public class Chapter {
     private Long storyId; private String title; private String summary; private Long sceneAssetId;
     private Integer unlockMode; private LocalDateTime unlockTime; private Integer sortNo;
     private Integer status; private Integer isDeleted; private LocalDateTime deletedAt;
-    @Version private Integer version;
+    private Integer version;
     @TableField(fill = FieldFill.INSERT) private LocalDateTime createdAt;
     @TableField(fill = FieldFill.INSERT_UPDATE) private LocalDateTime updatedAt;
 }

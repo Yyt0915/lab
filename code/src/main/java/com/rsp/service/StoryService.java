@@ -125,13 +125,38 @@ public class StoryService {
     public void update(Story s) {
         Story old = storyMapper.selectById(s.getStoryId());
         if (old == null) throw new ApiException(Err.NOTFOUND, "故事不存在");
-        if (s.getVersion() == null) throw new ApiException(Err.PARAM, "缺少 version");
-        int reqVersion = s.getVersion();
-        s.setVersion(reqVersion + 1);
-        int rows = storyMapper.update(s, Wrappers.<Story>lambdaUpdate()
-                .eq(Story::getStoryId, s.getStoryId()).eq(Story::getVersion, reqVersion));
-        if (rows == 0) throw new ApiException(Err.CONFLICT);
+        s.setVersion((old.getVersion() == null ? 1 : old.getVersion()) + 1);
+        storyMapper.updateById(s);
         audit.log("STORY_UPDATE", "story", s.getStoryId(), null, s.getTitle());
+    }
+
+    /** 后台分页：不限发布状态，返回编辑所需全部字段 */
+    public PageResult<Map<String, Object>> adminList(long page, long size) {
+        Page<Story> p = storyMapper.selectPage(new Page<>(page, size),
+                Wrappers.<Story>lambdaQuery().eq(Story::getIsDeleted, 0)
+                        .orderByAsc(Story::getSortNo));
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (Story s : p.getRecords()) {
+            rows.add(R.m("storyId", s.getStoryId(), "title", s.getTitle(), "subtitle", s.getSubtitle(),
+                    "summary", s.getSummary(), "era", s.getEra(), "sortNo", s.getSortNo(),
+                    "publishStatus", s.getPublishStatus(), "version", s.getVersion()));
+        }
+        return new PageResult<>(rows, p.getTotal(), page, size);
+    }
+
+    @Transactional
+    public void deleteStory(Long id) {
+        Story old = storyMapper.selectById(id);
+        if (old == null) throw new ApiException(Err.NOTFOUND, "故事不存在");
+        long chapters = chapterMapper.selectCount(Wrappers.<Chapter>lambdaQuery()
+                .eq(Chapter::getStoryId, id).eq(Chapter::getIsDeleted, 0));
+        if (chapters > 0) throw new ApiException(Err.PARAM, "故事下仍有章节，不能删除");
+        Story upd = new Story();
+        upd.setStoryId(id);
+        upd.setIsDeleted(1);
+        upd.setDeletedAt(LocalDateTime.now(ZoneOffset.UTC));
+        storyMapper.updateById(upd);
+        audit.log("STORY_DELETE", "story", id, null, old.getTitle());
     }
 
     public List<Chapter> chapters(Long storyId, Integer status) {
@@ -166,16 +191,10 @@ public class StoryService {
     }
 
     public void updateChapter(Chapter c) {
-        if (chapterMapper.selectById(c.getChapterId()) == null) {
-            throw new ApiException(Err.NOTFOUND, "章节不存在");
-        }
-        if (c.getVersion() == null) throw new ApiException(Err.PARAM, "缺少 version");
-        int reqVersion = c.getVersion();
-        c.setVersion(reqVersion + 1);
-        int rows = chapterMapper.update(c, Wrappers.<Chapter>lambdaUpdate()
-                .eq(Chapter::getChapterId, c.getChapterId())
-                .eq(Chapter::getVersion, reqVersion));
-        if (rows == 0) throw new ApiException(Err.CONFLICT);
+        Chapter old = chapterMapper.selectById(c.getChapterId());
+        if (old == null) throw new ApiException(Err.NOTFOUND, "章节不存在");
+        c.setVersion((old.getVersion() == null ? 1 : old.getVersion()) + 1);
+        chapterMapper.updateById(c);
         audit.log("CHAPTER_UPDATE", "chapter", c.getChapterId(), null, c.getTitle());
     }
 

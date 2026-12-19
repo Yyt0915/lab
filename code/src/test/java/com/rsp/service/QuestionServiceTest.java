@@ -27,10 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 /**
- * 题目修改的单元测试：版本号递增、关卡指针同步、乐观锁冲突。
+ * 题目修改的单元测试：版本号递增、关卡指针同步。
  */
 @ExtendWith(MockitoExtension.class)
 class QuestionServiceTest {
@@ -89,7 +90,6 @@ class QuestionServiceTest {
         Question old = question(1);
         old.setCurrentVersion(1);
         when(questionMapper.selectById(1L)).thenReturn(old);
-        when(questionMapper.update(any(Question.class), any())).thenReturn(1);
 
         questionService.update(question(1),
                 List.of(option("A", 0), option("B", 1)),
@@ -99,20 +99,7 @@ class QuestionServiceTest {
         verify(versionMapper).insert(captor.capture());
         assertEquals(2, captor.getValue().getVersion(), "新版本号应为 2");
         verify(lqMapper).syncVersion(1L, 2);
-        verify(questionMapper).updateById(any(Question.class));
-    }
-
-    @Test
-    @DisplayName("用旧 version 修改：返回 40905 冲突")
-    void updateWithStaleVersionConflicts() {
-        when(questionMapper.selectById(1L)).thenReturn(question(1));
-        when(questionMapper.update(any(Question.class), any())).thenReturn(0);
-
-        ApiException ex = assertThrows(ApiException.class,
-                () -> questionService.update(question(1),
-                        List.of(option("A", 0), option("B", 1)),
-                        List.of(1L), List.of(1L)));
-        assertEquals(Err.CONFLICT, ex.err);
+        verify(questionMapper, times(2)).updateById(any(Question.class));
     }
 
     @Test

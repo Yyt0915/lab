@@ -13,7 +13,7 @@ public class Level {
     private Integer maxAttemptPerDay; private String starRule; private Integer randomQuestion;
     private Integer randomOption; private Integer sortNo; private Integer status;
     private Integer isDeleted;
-    @Version private Integer version;
+    private Integer version;
     @TableField(fill = FieldFill.INSERT) private LocalDateTime createdAt;
     @TableField(fill = FieldFill.INSERT_UPDATE) private LocalDateTime updatedAt;
 }

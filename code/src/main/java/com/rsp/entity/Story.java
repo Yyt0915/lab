@@ -10,7 +10,7 @@ public class Story {
     private String title; private String subtitle; private String summary; private String era;
     private Long coverAssetId; private Integer sortNo; private Integer publishStatus;
     private LocalDateTime publishedAt; private Integer isDeleted; private LocalDateTime deletedAt;
-    @Version private Integer version;
+    private Integer version;
     @TableField(fill = FieldFill.INSERT) private LocalDateTime createdAt;
     @TableField(fill = FieldFill.INSERT_UPDATE) private LocalDateTime updatedAt;
 }

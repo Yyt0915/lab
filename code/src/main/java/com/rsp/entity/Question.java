@@ -10,7 +10,7 @@ public class Question {
     private Integer questionType; private String stem; private Long stemAssetId;
     private Integer difficulty; private String analysis; private Integer currentVersion;
     private Integer status; private Long createdBy; private Integer isDeleted;
-    @Version private Integer version;
+    private Integer version;
     @TableField(fill = FieldFill.INSERT) private LocalDateTime createdAt;
     @TableField(fill = FieldFill.INSERT_UPDATE) private LocalDateTime updatedAt;
 }

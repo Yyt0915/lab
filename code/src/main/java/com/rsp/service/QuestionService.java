@@ -86,12 +86,8 @@ public class QuestionService {
         Question old = questionMapper.selectById(q.getQuestionId());
         if (old == null) throw new ApiException(Err.NOTFOUND, "题目不存在");
         check(q, options, knowledgeIds, sourceIds);
-        if (q.getVersion() == null) throw new ApiException(Err.PARAM, "缺少 version");
-        int reqVersion = q.getVersion();
-        q.setVersion(reqVersion + 1);
-        int rows = questionMapper.update(q, Wrappers.<Question>lambdaUpdate()
-                .eq(Question::getQuestionId, q.getQuestionId()).eq(Question::getVersion, reqVersion));
-        if (rows == 0) throw new ApiException(Err.CONFLICT);
+        q.setVersion((old.getVersion() == null ? 1 : old.getVersion()) + 1);
+        questionMapper.updateById(q);
 
         int next = old.getCurrentVersion() + 1;
         optionMapper.deleteByQuestion(q.getQuestionId());
